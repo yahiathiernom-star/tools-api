@@ -39,6 +39,14 @@ def convertir_celsius_fahrenheit(celsius):
     return celsius * Decimal(9) / Decimal(5) + Decimal(32)
 
 
+def convertir_kilogrammes_livres(kilogrammes):
+    if not kilogrammes.is_finite() or kilogrammes < 0:
+        raise ValueError("The kilogram value must be finite and non-negative")
+    return (kilogrammes * Decimal("2.2046226218")).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
+
+
 @conversion_bp.get("/celsius_fahrenheit")
 def celsius_fahrenheit():
     celsius, erreur = _lire_nombre("c")
@@ -86,3 +94,13 @@ def euros_devise():
         quantum, rounding=ROUND_HALF_UP
     )
     return success_response({"valeur": _json_nombre(resultat), "devise": devise})
+
+
+@conversion_bp.get("/kg_livres")
+def kg_livres():
+    kilogrammes, erreur = _lire_nombre("kg")
+    if erreur:
+        return erreur
+    if kilogrammes < 0:
+        return erreur_400("Le paramètre kg doit être positif ou nul")
+    return success_response(_json_nombre(convertir_kilogrammes_livres(kilogrammes)))
