@@ -30,6 +30,11 @@ def inverser(texte):
     return texte[::-1]
 
 
+def compter_mots(phrase):
+    _verifier(phrase)
+    return len(phrase.split())
+
+
 @texte_bp.get("/palindrome")
 def route_palindrome():
     mot = request.args.get("mot")
@@ -68,5 +73,19 @@ def route_inverser():
 
     try:
         return jsonify({"texte": texte, "resultat": inverser(texte)})
+    except ValueError as e:
+        return erreur_400(str(e))
+
+
+@texte_bp.get("/mots")
+def route_mots():
+    phrase = request.args.get("phrase")
+
+    # Vérifier que le paramètre existe
+    if phrase is None:
+        return erreur_400("Le paramètre phrase est obligatoire")
+
+    try:
+        return jsonify({"phrase": phrase, "resultat": compter_mots(phrase)})
     except ValueError as e:
         return erreur_400(str(e))
