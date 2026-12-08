@@ -1,8 +1,9 @@
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, request
 
 from app.erreurs import erreur_400
+from app.responses import success_response
 
 conversion_bp = Blueprint("conversion", __name__)
 
@@ -34,14 +35,18 @@ def _json_nombre(nombre):
     return float(nombre)
 
 
+def convertir_celsius_fahrenheit(celsius):
+    return celsius * Decimal(9) / Decimal(5) + Decimal(32)
+
+
 @conversion_bp.get("/celsius_fahrenheit")
 def celsius_fahrenheit():
     celsius, erreur = _lire_nombre("c")
     if erreur:
         return erreur
 
-    fahrenheit = celsius * Decimal(9) / Decimal(5) + Decimal(32)
-    return jsonify({"resultat": _json_nombre(fahrenheit)}), 200
+    fahrenheit = convertir_celsius_fahrenheit(celsius)
+    return success_response(_json_nombre(fahrenheit))
 
 
 @conversion_bp.get("/km_miles")
@@ -55,7 +60,7 @@ def km_miles():
     miles = (kilometres * Decimal("0.621371")).quantize(
         Decimal("0.000001"), rounding=ROUND_HALF_UP
     )
-    return jsonify({"resultat": _json_nombre(miles)}), 200
+    return success_response(_json_nombre(miles))
 
 
 @conversion_bp.get("/euros_devise")
@@ -80,4 +85,4 @@ def euros_devise():
     resultat = (montant * TAUX_EUR[devise]).quantize(
         quantum, rounding=ROUND_HALF_UP
     )
-    return jsonify({"resultat": _json_nombre(resultat), "devise": devise}), 200
+    return success_response({"valeur": _json_nombre(resultat), "devise": devise})
