@@ -39,3 +39,27 @@ def test_email_valide_parametre_vide(client):
 
     assert response.status_code == 400
     assert response.get_json()["erreur"] == "Le paramètre 'email' est requis"
+
+URL_TELEPHONE = "/validation/telephone_fr"
+
+
+# --- telephone_fr : cas normal ---
+def test_telephone_fr_format_correct(client):
+    response = client.get(f"{URL_TELEPHONE}?numero=0612345678")
+
+    assert response.status_code == 200
+    assert response.get_json() == {"numero": "0612345678", "valide": True}
+
+# --- telephone_fr : cas limites ---
+def test_telephone_fr_avec_espaces(client):
+    response = client.get(f"{URL_TELEPHONE}?numero=06%2012%2034%2056%2078")
+
+    assert response.status_code == 200
+    assert response.get_json()["valide"] is True
+
+
+def test_telephone_fr_indicatif_international(client):
+    response = client.get(f"{URL_TELEPHONE}?numero=%2B33612345678")
+
+    assert response.status_code == 200
+    assert response.get_json()["valide"] is True
