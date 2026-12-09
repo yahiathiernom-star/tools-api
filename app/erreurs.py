@@ -1,8 +1,5 @@
-from flask import jsonify
+from app.responses import error_response
 
 
 def erreur_400(message="Paramètres invalides"):
-    return jsonify({
-        "erreur": message,
-        "code": 400
-    }), 400
+    return error_response(message, 400)

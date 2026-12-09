@@ -1,6 +1,7 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, request
 
 from app.erreurs import erreur_400
+from app.responses import success_response
 
 texte_bp = Blueprint("texte", __name__)
 
@@ -39,7 +40,7 @@ def route_palindrome():
         return erreur_400("Le paramètre mot est obligatoire")
 
     try:
-        return jsonify({"mot": mot, "resultat": est_palindrome(mot)})
+        return success_response({"mot": mot, "valide": est_palindrome(mot)})
     except ValueError as e:
         return erreur_400(str(e))
 
@@ -53,7 +54,7 @@ def route_voyelles():
         return erreur_400("Le paramètre texte est obligatoire")
 
     try:
-        return jsonify({"texte": texte, "resultat": compter_voyelles(texte)})
+        return success_response({"texte": texte, "nombre_voyelles": compter_voyelles(texte)})
     except ValueError as e:
         return erreur_400(str(e))
 
@@ -67,6 +68,6 @@ def route_inverser():
         return erreur_400("Le paramètre texte est obligatoire")
 
     try:
-        return jsonify({"texte": texte, "resultat": inverser(texte)})
+        return success_response({"texte": texte, "inverse": inverser(texte)})
     except ValueError as e:
         return erreur_400(str(e))
