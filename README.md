@@ -1,51 +1,70 @@
-# Mini API Python
+# Mini Tools API
 
-API Flask avec des endpoints de mathématiques et de conversion.
+Flask API providing mathematical, conversion, text and validation operations.
 
-## Installation et lancement
+## Install and run
 
 ```bash
 python -m pip install -r requirements.txt
 python run.py
 ```
 
-L'état de l'API est disponible sur `GET /sante`.
+Every API response uses the same envelope and keeps its appropriate HTTP status:
 
-## Endpoints mathématiques
-
-| Route | Paramètres | Résultat |
-|---|---|---|
-| `GET /math/factorielle` | `n` entier positif ou nul | `{"resultat": 120}` |
-| `GET /math/est_premier` | `n` entier | `{"resultat": true}` |
-| `GET /math/pgcd` | `a`, `b` entiers | `{"resultat": 4}` |
-
-Les paramètres manquants ou invalides renvoient HTTP 400. Le PGCD de `0` et
-`0` est considéré comme non défini et renvoie HTTP 400.
-
-## Endpoints de conversion
-
-| Route | Paramètres | Résultat |
-|---|---|---|
-| `GET /conversion/celsius_fahrenheit` | `c` température en °C | `{"resultat": 77.0}` |
-| `GET /conversion/km_miles` | `km` distance en kilomètres | `{"resultat": 6.21371}` |
-| `GET /conversion/euros_devise` | `montant`, `devise` (`USD`, `GBP` ou `XOF`) | `{"resultat": 10.8, "devise": "USD"}` |
-
-Exemples :
-
-```text
-GET /conversion/celsius_fahrenheit?c=25
-GET /conversion/km_miles?km=10
-GET /conversion/euros_devise?montant=10&devise=USD
+```json
+{"resultat": 77.0, "erreur": null, "version": "1.1.0"}
 ```
 
-Les taux de change sont fixes et indicatifs : `1 EUR = 1.08 USD`,
-`1 EUR = 0.84 GBP` et `1 EUR = 655.957 XOF`. USD et GBP sont arrondis à deux
-décimales ; XOF est arrondi à l'unité. Les taux ne sont pas actualisés par une
-source externe. Les montants et distances négatifs sont refusés ; les
-températures négatives sont acceptées.
+```json
+{"resultat": null, "erreur": "Invalid parameter", "version": "1.1.0"}
+```
 
-Toutes les routes renvoient HTTP 400 pour un paramètre obligatoire manquant,
-une valeur non numérique ou une devise non prise en charge.
+## Routes
+
+| Method | Route | Parameters / behavior |
+|---|---|---|
+| GET | `/sante` | Health check |
+| GET | `/math/factorielle` | `n`, non-negative integer |
+| GET | `/math/est_premier` | `n`, integer |
+| GET | `/math/pgcd` | `a`, `b`, integers; both cannot be zero |
+| GET | `/conversion/celsius_fahrenheit` | `c`, temperature in Celsius |
+| GET | `/conversion/km_miles` | `km`, non-negative distance |
+| GET | `/conversion/euros_devise` | `montant`, `devise` (`USD`, `GBP`, `XOF`) |
+| GET | `/conversion/kg_livres` | `kg`, non-negative mass in kilograms |
+| GET | `/texte/palindrome` | `mot` |
+| GET | `/texte/voyelles` | `texte` |
+| GET | `/texte/inverser` | `texte` |
+| GET | `/validation/email_valide` | `email` |
+| POST | `/lot` | JSON body with `operation` and `valeurs` |
+
+Currency rates are fixed indicative values: 1 EUR = 1.08 USD, 0.84 GBP and
+655.957 XOF. USD/GBP are rounded to two decimals and XOF to the unit. The
+kilogram conversion uses 1 kg = 2.2046226218 lb and rounds to two decimals.
+Negative distances, weights and amounts are rejected; negative temperatures
+are accepted.
+
+Missing or invalid parameters and unsupported currencies return HTTP 400.
+Exchange rates are not updated from an external source.
+
+## Batch operations
+
+`POST /lot` accepts `factorielle` (Math), `celsius_fahrenheit` (Conversion),
+`inverser` (Text), or `email_valide` (Validation). Each input is processed
+independently; invalid values carry an item-level error while other values
+continue. Unknown operations and malformed request bodies return HTTP 400.
+
+```http
+POST /lot
+Content-Type: application/json
+```
+
+```json
+{"operation":"factorielle","valeurs":[3,5,-1]}
+```
+
+```json
+{"resultat":[{"valeur":3,"resultat":6,"erreur":null},{"valeur":5,"resultat":120,"erreur":null},{"valeur":-1,"resultat":null,"erreur":"Invalid value for operation"}],"erreur":null,"version":"1.1.0"}
+```
 
 ## Tests
 

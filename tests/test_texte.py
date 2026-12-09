@@ -14,7 +14,7 @@ def client_texte():
     app = Flask(__name__)
     app.register_blueprint(texte_bp, url_prefix="/texte")
     app.config["TESTING"] = True
-    
+
     return app.test_client()
 
 
@@ -64,7 +64,7 @@ def test_inverser_erreur():
 def test_route_palindrome_ok(client_texte):
     reponse = client_texte.get("/texte/palindrome", query_string={"mot": "kayak"})
     assert reponse.status_code == 200
-    assert reponse.get_json()["resultat"] is True
+    assert reponse.get_json()["resultat"]["valide"] is True
 
 
 def test_route_palindrome_invalide(client_texte):
@@ -75,7 +75,7 @@ def test_route_palindrome_invalide(client_texte):
 def test_route_voyelles_ok(client_texte):
     reponse = client_texte.get("/texte/voyelles", query_string={"texte": "bonjour"})
     assert reponse.status_code == 200
-    assert reponse.get_json()["resultat"] == 3
+    assert reponse.get_json()["resultat"]["nombre_voyelles"] == 3
 
 
 def test_route_voyelles_parametre_absent(client_texte):
@@ -86,13 +86,9 @@ def test_route_voyelles_parametre_absent(client_texte):
 def test_route_inverser_ok(client_texte):
     reponse = client_texte.get("/texte/inverser", query_string={"texte": "abc"})
     assert reponse.status_code == 200
-    assert reponse.get_json()["resultat"] == "cba"
+    assert reponse.get_json()["resultat"]["inverse"] == "cba"
 
 
 def test_route_inverser_invalide(client_texte):
     reponse = client_texte.get("/texte/inverser", query_string={"texte": "   "})
     assert reponse.status_code == 400
-
-
-
-    
