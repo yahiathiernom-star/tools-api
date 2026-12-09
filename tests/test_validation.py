@@ -63,3 +63,17 @@ def test_telephone_fr_indicatif_international(client):
 
     assert response.status_code == 200
     assert response.get_json()["valide"] is True
+
+# --- telephone_fr : cas d'erreur ---
+def test_telephone_fr_sans_parametre(client):
+    response = client.get(URL_TELEPHONE)
+
+    assert response.status_code == 400
+    assert response.get_json()["erreur"] == "Le paramètre 'numero' est requis"
+
+
+def test_telephone_fr_parametre_vide(client):
+    response = client.get(f"{URL_TELEPHONE}?numero=%20%20")
+
+    assert response.status_code == 400
+    assert response.get_json()["erreur"] == "Le paramètre 'numero' est requis"
