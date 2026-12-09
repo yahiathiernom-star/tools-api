@@ -30,6 +30,7 @@ Every API response uses the same envelope and keeps its appropriate HTTP status:
 | GET | `/conversion/celsius_fahrenheit` | `c`, temperature in Celsius |
 | GET | `/conversion/km_miles` | `km`, non-negative distance |
 | GET | `/conversion/euros_devise` | `montant`, `devise` (`USD`, `GBP`, `XOF`) |
+| GET | `/conversion/kg_livres` | `kg`, non-negative mass in kilograms |
 | GET | `/texte/palindrome` | `mot` |
 | GET | `/texte/voyelles` | `texte` |
 | GET | `/texte/inverser` | `texte` |
@@ -37,6 +38,10 @@ Every API response uses the same envelope and keeps its appropriate HTTP status:
 | POST | `/lot` | JSON body with `operation` and `valeurs` |
 
 Currency rates are fixed indicative values: 1 EUR = 1.08 USD, 0.84 GBP and
+655.957 XOF. USD/GBP are rounded to two decimals and XOF to the unit. The
+kilogram conversion uses 1 kg = 2.2046226218 lb and rounds to two decimals.
+Negative distances, weights and amounts are rejected; negative temperatures
+are accepted.
 655.957 XOF. USD/GBP are rounded to two decimals and XOF to the unit.
 Negative distances and amounts are rejected; negative temperatures
 are accepted.
