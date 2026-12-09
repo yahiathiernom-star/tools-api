@@ -34,11 +34,32 @@ Every API response uses the same envelope and keeps its appropriate HTTP status:
 | GET | `/texte/voyelles` | `texte` |
 | GET | `/texte/inverser` | `texte` |
 | GET | `/validation/email_valide` | `email` |
+| POST | `/lot` | JSON body with `operation` and `valeurs` |
 
 Currency rates are fixed indicative values: 1 EUR = 1.08 USD, 0.84 GBP and
 655.957 XOF. USD/GBP are rounded to two decimals and XOF to the unit.
-Negative distances and amounts are rejected; negative temperatures are
-accepted.
+Negative distances and amounts are rejected; negative temperatures
+are accepted.
+
+## Batch operations
+
+`POST /lot` accepts `factorielle` (Math), `celsius_fahrenheit` (Conversion),
+`inverser` (Text), or `email_valide` (Validation). Each input is processed
+independently; invalid values carry an item-level error while other values
+continue. Unknown operations and malformed request bodies return HTTP 400.
+
+```http
+POST /lot
+Content-Type: application/json
+```
+
+```json
+{"operation":"factorielle","valeurs":[3,5,-1]}
+```
+
+```json
+{"resultat":[{"valeur":3,"resultat":6,"erreur":null},{"valeur":5,"resultat":120,"erreur":null},{"valeur":-1,"resultat":null,"erreur":"Invalid value for operation"}],"erreur":null,"version":"1.1.0"}
+```
 
 ## Tests
 
