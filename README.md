@@ -42,9 +42,9 @@ Currency rates are fixed indicative values: 1 EUR = 1.08 USD, 0.84 GBP and
 kilogram conversion uses 1 kg = 2.2046226218 lb and rounds to two decimals.
 Negative distances, weights and amounts are rejected; negative temperatures
 are accepted.
-655.957 XOF. USD/GBP are rounded to two decimals and XOF to the unit.
-Negative distances and amounts are rejected; negative temperatures
-are accepted.
+
+Missing or invalid parameters and unsupported currencies return HTTP 400.
+Exchange rates are not updated from an external source.
 
 ## Batch operations
 

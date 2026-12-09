@@ -14,7 +14,7 @@ def client_texte():
     app = Flask(__name__)
     app.register_blueprint(texte_bp, url_prefix="/texte")
     app.config["TESTING"] = True
-    
+
     return app.test_client()
 
 
@@ -92,6 +92,3 @@ def test_route_inverser_ok(client_texte):
 def test_route_inverser_invalide(client_texte):
     reponse = client_texte.get("/texte/inverser", query_string={"texte": "   "})
     assert reponse.status_code == 400
-
-
-

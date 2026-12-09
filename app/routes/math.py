@@ -58,6 +58,7 @@ def est_premier():
 
     return success_response(True)
 
+
 @math_bp.get("/pgcd")
 def pgcd():
     a = request.args.get("a")
