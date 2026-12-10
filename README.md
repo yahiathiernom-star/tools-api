@@ -34,6 +34,7 @@ Every API response uses the same envelope and keeps its appropriate HTTP status:
 | GET | `/texte/palindrome` | `mot` |
 | GET | `/texte/voyelles` | `texte` |
 | GET | `/texte/inverser` | `texte` |
+| GET | `/texte/mots` | `phrase` |
 | GET | `/validation/email_valide` | `email` |
 | POST | `/lot` | JSON body with `operation` and `valeurs` |
 
@@ -45,6 +46,12 @@ are accepted.
 
 Missing or invalid parameters and unsupported currencies return HTTP 400.
 Exchange rates are not updated from an external source.
+
+## Text operations
+
+Text endpoints are documented in [docs/texte.md](docs/texte.md). They return
+their operation data inside the common `resultat`, `erreur`, and `version`
+response envelope.
 
 ## Batch operations
 
